@@ -1,5 +1,4 @@
 #include "tcxCsvReader.h"
-#include <fstream>
 
 namespace tcx::csv {
 
@@ -7,8 +6,8 @@ const string CsvReader::empty_;
 
 bool CsvReader::load(const string& path, const LoadSettings& settings) {
     string fullPath = getDataPath(path);
-    std::ifstream file(fullPath);
-    if (!file.is_open()) {
+    FileReader file;
+    if (!file.open(fullPath)) {
         logError() << "tcxCsv: Failed to open " << path;
         return false;
     }
@@ -23,12 +22,12 @@ bool CsvReader::load(const string& path, const LoadSettings& settings) {
 
     // Read column names from first row, or generate numeric names
     if (settings.firstRowAsName) {
-        if (!std::getline(file, line)) return false;
+        if (!file.readLine(line)) return false;
         colNames_ = splitString(line, settings.separator);
     }
 
     // Read rows
-    while (std::getline(file, line)) {
+    while (file.readLine(line)) {
         if (line.empty()) continue;
         auto fields = splitString(line, settings.separator);
 
